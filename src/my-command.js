@@ -65,10 +65,26 @@ export function truncateTail() {
     }
 }
 
+function getParagraphStyle(textLayer) {
+    if (textLayer.sketchObject.paragraphStyle) {
+        return textLayer.sketchObject.paragraphStyle().mutableCopy()
+    }
+    // Sketch 2025.1+
+    const attributes = textLayer.sketchObject.style().textStyle().attributes()
+    if (!attributes) {
+        return NSParagraphStyle.defaultParagraphStyle().mutableCopy()
+    }
+    const paragraphStyle = attributes.valueForKey(NSParagraphStyleAttributeName)
+    if (!paragraphStyle) {
+        return NSParagraphStyle.defaultParagraphStyle().mutableCopy()
+    }
+    return paragraphStyle.mutableCopy()
+}
+
 function truncate(textLayers, lineBreakType) {
     if (textLayers) {
         textLayers.forEach(textLayer => {
-            let paragraphStyle = textLayer.sketchObject.paragraphStyle()
+            let paragraphStyle = getParagraphStyle(textLayer)
             paragraphStyle.setLineBreakMode(lineBreakType)
             paragraphStyle.setAllowsDefaultTighteningForTruncation(false)
             paragraphStyle.setTighteningFactorForTruncation(0)
@@ -118,7 +134,7 @@ function getTextLayersFromLayers(layers) {
 function updateUI(textLayers) {
     let selectionSettings = []
     textLayers.forEach(textLayer => {
-        let lineBreakMode = textLayer.sketchObject.paragraphStyle().lineBreakMode()
+        let lineBreakMode = getParagraphStyle(textLayer).lineBreakMode()
         selectionSettings.push(lineBreakMode)
     })
 
